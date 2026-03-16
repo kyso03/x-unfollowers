@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X Unfollower</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <!-- ═══════════════════════════ HEADER ═══════════════════════════ -->
+  <header id="header">
+    <div class="header-left">
+      <svg class="x-logo" viewBox="0 0 24 24" width="20" height="20" fill="#e7e9ea">
+        <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+      </svg>
+      <h1>X Unfollower</h1>
+      <span class="status-badge" id="statusBadge">
+        <span class="status-dot"></span>
+        <span id="statusText">Ready</span>
+      </span>
+    </div>
+    <div class="header-right">
+      <button class="btn-icon" id="btnSettings" title="Settings">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="#8b98a5"><path d="M10.54 1.75h2.92l1.57 2.36c.11.17.32.25.53.21l2.53-.59 2.17 1.26-1.09 2.48c-.07.17-.02.37.13.49l2.01 1.73-.83 2.75-2.68.17c-.19.01-.34.14-.39.32l-.82 2.58-2.33.98-1.87-1.88c-.13-.13-.33-.15-.49-.06l-2.37 1.28-2.17-1.26.3-2.69c.02-.19-.08-.36-.25-.44l-2.39-1.15.02-2.88 2.6-.72c.18-.05.31-.2.33-.38l.28-2.72 2.33-.98 2.16 1.52c.14.1.34.1.48 0zm1.46 5.68c-1.73 0-3.13 1.4-3.13 3.13s1.4 3.13 3.13 3.13 3.13-1.4 3.13-3.13-1.4-3.13-3.13-3.13z"/></svg>
+      </button>
+      <button class="btn-icon" id="btnExport" title="Export CSV" disabled>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="#8b98a5"><path d="M12 2L4 7v10l8 5 8-5V7l-8-5zm0 2.18L18 8v8l-6 3.75L6 16V8l6-3.82zM11 10v4h2v-4h3l-4-4-4 4h3z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ═══════════════════════════ DISCLAIMER ═══════════════════════════ -->
+  <div class="disclaimer" id="disclaimer">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="#f4212e"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+    <span>Using this tool may risk your X account. Use at your own risk.</span>
+    <button class="btn-dismiss" id="btnDismissDisclaimer">&times;</button>
+  </div>
+
+  <!-- ═══════════════════════════ CONNECTION ═══════════════════════════ -->
+  <div class="section" id="sectionConnect">
+    <div class="connect-info" id="connectInfo">
+      <span class="connect-dot red"></span>
+      <span>Not connected — open <strong>x.com</strong> in a tab</span>
+    </div>
+    <div class="connect-info connected hidden" id="connectInfoOk">
+      <span class="connect-dot green"></span>
+      <span>Connected as <strong id="connectedUser">@user</strong></span>
+      <span class="tab-badge" id="tabBadge">Use this tab</span>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ CONTROLS ═══════════════════════════ -->
+  <div class="section controls">
+    <div class="control-row">
+      <label class="control-label">Inactive for more than</label>
+      <div class="input-group">
+        <input type="number" id="inactiveDays" value="30" min="1" max="3650" class="input-days">
+        <span class="input-suffix">days</span>
+      </div>
+    </div>
+    <button class="btn-primary btn-load" id="btnLoadFollowing">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z"/></svg>
+      Load Following
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════ PROGRESS BAR ═══════════════════════════ -->
+  <div class="section hidden" id="sectionProgress">
+    <div class="progress-info">
+      <span id="progressText">Loading...</span>
+      <span id="progressCount"></span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ STATS + TABS ═══════════════════════════ -->
+  <div class="section hidden" id="sectionResults">
+    <div class="stats-line">
+      <span id="statsFollowing">0 following</span>
+      <span class="stats-sep">&middot;</span>
+      <span id="statsSelected" class="stats-selected">0 selected</span>
+    </div>
+
+    <div class="tabs-row">
+      <button class="tab active" data-tab="all" id="tabAll">All <span class="tab-count">0</span></button>
+      <button class="tab" data-tab="inactive" id="tabInactive">Inactive <span class="tab-count">0</span></button>
+      <button class="tab" data-tab="active" id="tabActive">Active <span class="tab-count">0</span></button>
+      <button class="tab" data-tab="nonmutual" id="tabNonMutual">Non-Mutual <span class="tab-count">0</span></button>
+    </div>
+
+    <div class="action-row">
+      <button class="btn-sm btn-outline" id="btnSelectInactive">Select inactive</button>
+      <button class="btn-sm btn-outline" id="btnDeselectAll">Deselect all</button>
+      <div class="sort-dropdown">
+        <select id="sortSelect">
+          <option value="inactive-first">Inactive first</option>
+          <option value="active-first">Active first</option>
+          <option value="name-az">Name A–Z</option>
+          <option value="name-za">Name Z–A</option>
+          <option value="followers-low">Followers ↑</option>
+          <option value="followers-high">Followers ↓</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════ USER LIST ═══════════════════════════ -->
+    <div class="user-list" id="userList">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- ═══════════════════════════ UNFOLLOW BUTTON ═══════════════════════════ -->
+    <div class="unfollow-bar">
+      <button class="btn-danger btn-unfollow" id="btnUnfollow" disabled>
+        Unfollow Selected (<span id="unfollowCount">0</span>)
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ UNFOLLOW PROGRESS ═══════════════════════════ -->
+  <div class="section hidden" id="sectionUnfollow">
+    <div class="unfollow-header">
+      <h3>Unfollowing...</h3>
+      <div class="unfollow-controls">
+        <button class="btn-sm btn-outline" id="btnPauseUnfollow">Pause</button>
+        <button class="btn-sm btn-outline btn-cancel-unfollow" id="btnCancelUnfollow">Cancel</button>
+      </div>
+    </div>
+    <div class="progress-info">
+      <span id="unfollowProgressText">0 / 0</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill progress-fill-red" id="unfollowProgressFill"></div>
+    </div>
+    <div class="unfollow-log" id="unfollowLog">
+      <!-- Live log entries -->
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ SETTINGS MODAL ═══════════════════════════ -->
+  <div class="modal-overlay hidden" id="settingsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Settings</h3>
+        <button class="btn-dismiss" id="btnCloseSettings">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <label>Unfollow delay (seconds)</label>
+          <div class="delay-inputs">
+            <input type="number" id="settingMinDelay" min="1" max="60" value="3" class="input-days">
+            <span>to</span>
+            <input type="number" id="settingMaxDelay" min="1" max="120" value="8" class="input-days">
+            <span>seconds (random)</span>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label>Default inactive threshold (days)</label>
+          <input type="number" id="settingInactiveDays" min="1" max="3650" value="30" class="input-days">
+        </div>
+        <div class="setting-group">
+          <h4>Whitelist</h4>
+          <p class="setting-hint">Whitelisted accounts will never be selected for unfollowing.</p>
+          <div id="whitelistContainer" class="whitelist-list">
+            <p class="empty-msg">No whitelisted accounts</p>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-primary btn-sm" id="btnSaveSettings">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ CONFIRM MODAL ═══════════════════════════ -->
+  <div class="modal-overlay hidden" id="confirmModal">
+    <div class="modal modal-confirm">
+      <div class="modal-header">
+        <h3>Confirm Unfollow</h3>
+      </div>
+      <div class="modal-body">
+        <div class="confirm-warning">
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="#f4212e"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          <p>You are about to unfollow <strong id="confirmCount">0</strong> accounts.</p>
+          <p class="warning-text">This action cannot be easily undone. X may also rate-limit or restrict your account if you unfollow too many accounts too quickly.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-sm btn-outline" id="btnConfirmCancel">Cancel</button>
+        <button class="btn-sm btn-danger" id="btnConfirmProceed">Proceed with Unfollow</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ FOOTER / CREDIT ═══════════════════════════ -->
+  <footer class="app-footer">
+    <span>Made with ♥ by</span>
+    <a href="https://x.com/KysooG" target="_blank" rel="noopener noreferrer">@KysooG</a>
+    <span class="footer-sep">·</span>
+    <span class="footer-version">v1.1.0</span>
+  </footer>
+
+  <script src="../utils/storage.js"></script>
+  <script src="../utils/csv.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
