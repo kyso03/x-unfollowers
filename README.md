@@ -14,7 +14,7 @@
   </a>
   <img src="https://img.shields.io/badge/Manifest-V3-4285f4?style=flat-square&logo=googlechrome&logoColor=white" alt="Manifest V3">
   <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square" alt="MIT License">
-  <img src="https://img.shields.io/badge/Version-1.1.0-orange?style=flat-square" alt="Version">
+  <img src="https://img.shields.io/badge/Version-1.2.0-orange?style=flat-square" alt="Version">
 </p>
 
 ---
@@ -24,13 +24,18 @@
 - **Load Following List** — Fetches your entire following list (handles 2000+ accounts with pagination)
 - **Inactive Detection** — Detects accounts with no tweets or last activity older than X days
 - **Mutual Check** — Shows who follows you back and who doesn't
+- **🤝 Interaction Protection** — Optionally scans your replies, mentions, likes & DMs and automatically locks those accounts out of the unfollow list, so you never drop someone you actually talk to *(opt-in)*
+- **Search & Combined Filters** — Find any account by name/@handle, and stack filters (Inactive · No tweets · Non-mutual · Verified · Interacted) with AND logic
 - **Batch Unfollow** — Select multiple accounts and unfollow them safely with random delays
-- **Whitelist** — Protect accounts you never want to accidentally unfollow
+- **Resumable Batches** — The queue is persisted; if the browser suspends the extension mid-run, it picks up where it left off
+- **Daily Unfollow Cap** — Automatically pauses after a configurable number of unfollows per day to reduce account-restriction risk
+- **Undo / Re-follow** — Keeps a history of who you unfollowed with one-click follow-back
+- **Whitelist** — Protect accounts you never want to accidentally unfollow (one-click star per row)
 - **Export to CSV** — Download your following list with all activity data
 - **Side Panel Support** — Open as a sidebar alongside X.com for easy access
 - **Cache System** — Data persists when you close/reopen the extension (no need to re-fetch)
-- **Rate Limit Protection** — Built-in delays and backoff to keep your account safe
-- **Dark Theme** — Matches X.com's native dark UI perfectly
+- **Rate Limit Protection** — Built-in random delays and bounded exponential backoff to keep your account safe
+- **Light / Dark Theme** — Matches X.com's native look in either mode
 
 ## Installation
 
@@ -38,7 +43,7 @@
 
 1. **Download** this repository:
    ```
-   git clone https://github.com/kyso03/x-unfollowers.git
+   git clone https://github.com/kysoog/x-unfollowers.git
    ```
    Or click **Code > Download ZIP** and extract it.
 
@@ -64,18 +69,21 @@
 1. **Open x.com** and make sure you're logged in
 2. Click the extension icon — it should show **"Connected"** with your user ID
 3. Set the **inactive threshold** (default: 30 days)
-4. Click **"Load Following"** — wait for it to fetch all accounts
-5. Browse the results using tabs: **All | Inactive | Active | Non-Mutual**
-6. Select accounts to unfollow (checkboxes or "Select inactive" button)
-7. Click **"Unfollow Selected"** — confirm and watch the progress
+4. *(Optional)* Enable **🤝 Protect accounts I've interacted with** in Settings to shield people you reply to, mention, like, or DM
+5. Click **"Load Following"** — wait for it to fetch all accounts
+6. Use the **search box** and **filter chips** to narrow down (e.g. tap *Inactive* + *Non-mutual* to see exactly those)
+7. Select accounts to unfollow (checkboxes or **"Select all visible"**)
+8. Click **"Unfollow Selected"** — confirm and watch the progress
 
 ### Tips
 
-- **Right-click** any account to add/remove it from the whitelist
+- Click the **☆ star** on any row to whitelist an account (it'll never be selected); click **↗** to open the profile
+- Filter chips **stack** — combine *Inactive* and *Non-mutual* to target dead accounts that don't follow you back
+- Accidentally unfollowed someone? Open the **history** (clock icon) and hit **Follow back**
 - Use the **Sort** dropdown to organize by activity, name, or followers
 - **Export to CSV** to keep a backup before mass unfollowing
 - The data is **cached** — closing and reopening the popup won't lose your results
-- Set **longer delays** in Settings if you're worried about rate limits (recommended: 5-15 seconds)
+- Set a sensible **daily cap** and **longer delays** in Settings if you're worried about rate limits (recommended: 5-15 seconds)
 
 ### Side Panel Mode
 
@@ -115,16 +123,22 @@ Uses X's internal REST v1.1 API endpoints:
 | Endpoint | Purpose |
 |---|---|
 | `GET /1.1/friends/list.json` | Fetch following list (paginated, 200/page) |
-| `GET /1.1/statuses/user_timeline.json` | Check last tweet date |
+| `GET /1.1/statuses/user_timeline.json` | Check last tweet date / your replies & mentions |
+| `GET /1.1/favorites/list.json` | Interaction scan — authors of tweets you liked |
+| `GET /1.1/dm/inbox_initial_state.json` | Interaction scan — DM participants *(best-effort)* |
 | `GET /1.1/friendships/lookup.json` | Check mutual follow status |
 | `POST /1.1/friendships/destroy.json` | Unfollow an account |
+| `POST /1.1/friendships/create.json` | Re-follow (undo) an account |
 
 ### Safety Measures
 - Random delays between API calls (configurable, default 3-8 seconds for unfollow)
-- Automatic backoff on rate limit (429 response)
+- Bounded exponential backoff with a max-retry limit on rate limits (429 response)
+- Daily unfollow cap that auto-pauses the batch
+- Persistent, resumable queue that survives service-worker suspension
+- Auth-failure detection that pauses and prompts to reconnect instead of burning the queue
 - Confirmation dialog before batch unfollow
 - Pause/Cancel buttons during unfollow process
-- Whitelist protection for important accounts
+- Whitelist + interaction protection for accounts you care about
 
 ## Configuration
 
@@ -134,6 +148,8 @@ Open **Settings** (gear icon) to configure:
 |---|---|---|
 | Unfollow delay | 3-8 seconds | Random delay between each unfollow action |
 | Inactive threshold | 30 days | Days since last tweet to consider inactive |
+| Daily unfollow limit | 200 | Auto-pauses the batch after this many unfollows per day (0 = unlimited) |
+| Protect interacted accounts | Off | Scan replies, mentions, likes & DMs and lock those accounts from unfollowing |
 | Whitelist | Empty | Accounts protected from accidental unfollow |
 
 ## FAQ
@@ -186,7 +202,7 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 
 ## Author
 
-**KysooG** — [@KysooG on X](https://x.com/KysooG)
+[@KysooG](https://x.com/KysooG)
 
 ---
 

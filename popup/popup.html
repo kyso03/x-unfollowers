@@ -20,6 +20,12 @@
       </span>
     </div>
     <div class="header-right">
+      <button class="btn-icon" id="btnTheme" title="Toggle theme">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="#8b98a5"><path d="M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.39 5.39 0 0 1-4.4 2.26 5.4 5.4 0 0 1-5.4-5.4c0-1.81.88-3.4 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>
+      </button>
+      <button class="btn-icon" id="btnHistory" title="Recently unfollowed">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="#8b98a5"><path d="M13 3a9 9 0 0 0-9 9H1l3.89 3.89.07.14L9 12H6a7 7 0 1 1 2.05 4.95l-1.42 1.42A9 9 0 1 0 13 3zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8z"/></svg>
+      </button>
       <button class="btn-icon" id="btnSettings" title="Settings">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="#8b98a5"><path d="M10.54 1.75h2.92l1.57 2.36c.11.17.32.25.53.21l2.53-.59 2.17 1.26-1.09 2.48c-.07.17-.02.37.13.49l2.01 1.73-.83 2.75-2.68.17c-.19.01-.34.14-.39.32l-.82 2.58-2.33.98-1.87-1.88c-.13-.13-.33-.15-.49-.06l-2.37 1.28-2.17-1.26.3-2.69c.02-.19-.08-.36-.25-.44l-2.39-1.15.02-2.88 2.6-.72c.18-.05.31-.2.33-.38l.28-2.72 2.33-.98 2.16 1.52c.14.1.34.1.48 0zm1.46 5.68c-1.73 0-3.13 1.4-3.13 3.13s1.4 3.13 3.13 3.13 3.13-1.4 3.13-3.13-1.4-3.13-3.13-3.13z"/></svg>
       </button>
@@ -81,17 +87,26 @@
       <span id="statsFollowing">0 following</span>
       <span class="stats-sep">&middot;</span>
       <span id="statsSelected" class="stats-selected">0 selected</span>
+      <span class="stats-sep">&middot;</span>
+      <span id="statsDaily" class="stats-daily" title="Unfollows today (safety cap)">0/0 today</span>
     </div>
 
-    <div class="tabs-row">
-      <button class="tab active" data-tab="all" id="tabAll">All <span class="tab-count">0</span></button>
-      <button class="tab" data-tab="inactive" id="tabInactive">Inactive <span class="tab-count">0</span></button>
-      <button class="tab" data-tab="active" id="tabActive">Active <span class="tab-count">0</span></button>
-      <button class="tab" data-tab="nonmutual" id="tabNonMutual">Non-Mutual <span class="tab-count">0</span></button>
+    <div class="search-row">
+      <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M10 2a8 8 0 1 0 4.9 14.32l5.39 5.39 1.42-1.42-5.39-5.39A8 8 0 0 0 10 2zm0 2a6 6 0 1 1 0 12 6 6 0 0 1 0-12z"/></svg>
+      <input type="text" id="searchInput" class="search-input" placeholder="Search name or @handle…">
+      <button class="search-clear hidden" id="searchClear" title="Clear">&times;</button>
+    </div>
+
+    <div class="chips-row" id="chipsRow">
+      <button class="chip" data-filter="inactive" id="chipInactive">Inactive <span class="chip-count">0</span></button>
+      <button class="chip" data-filter="notweets" id="chipNoTweets">No tweets <span class="chip-count">0</span></button>
+      <button class="chip" data-filter="nonmutual" id="chipNonMutual">Non-mutual <span class="chip-count">0</span></button>
+      <button class="chip" data-filter="verified" id="chipVerified">Verified <span class="chip-count">0</span></button>
+      <button class="chip chip-protect hidden" data-filter="interacted" id="chipInteracted">🤝 Interacted <span class="chip-count">0</span></button>
     </div>
 
     <div class="action-row">
-      <button class="btn-sm btn-outline" id="btnSelectInactive">Select inactive</button>
+      <button class="btn-sm btn-outline" id="btnSelectVisible">Select all visible</button>
       <button class="btn-sm btn-outline" id="btnDeselectAll">Deselect all</button>
       <div class="sort-dropdown">
         <select id="sortSelect">
@@ -104,6 +119,8 @@
         </select>
       </div>
     </div>
+
+    <div class="list-meta"><span id="listCount">0 shown</span></div>
 
     <!-- ═══════════════════════════ USER LIST ═══════════════════════════ -->
     <div class="user-list" id="userList">
@@ -160,6 +177,21 @@
           <input type="number" id="settingInactiveDays" min="1" max="3650" value="30" class="input-days">
         </div>
         <div class="setting-group">
+          <label>Daily unfollow limit</label>
+          <p class="setting-hint">Stops the batch after this many unfollows per day to avoid X restrictions. Set 0 to disable.</p>
+          <div class="input-group">
+            <input type="number" id="settingDailyLimit" min="0" max="5000" value="200" class="input-days">
+            <span class="input-suffix">per day</span>
+          </div>
+        </div>
+        <div class="setting-group">
+          <label class="toggle-setting">
+            <input type="checkbox" id="settingProtectInteracted">
+            <span>🤝 Protect accounts I've interacted with</span>
+          </label>
+          <p class="setting-hint">Before unfollowing, scan your replies, mentions, likes &amp; DMs. Those accounts get locked out of the unfollow list automatically. Adds a bit of time to loading.</p>
+        </div>
+        <div class="setting-group">
           <h4>Whitelist</h4>
           <p class="setting-hint">Whitelisted accounts will never be selected for unfollowing.</p>
           <div id="whitelistContainer" class="whitelist-list">
@@ -169,6 +201,25 @@
       </div>
       <div class="modal-footer">
         <button class="btn-primary btn-sm" id="btnSaveSettings">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════ HISTORY MODAL ═══════════════════════════ -->
+  <div class="modal-overlay hidden" id="historyModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Recently unfollowed</h3>
+        <button class="btn-dismiss" id="btnCloseHistory">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="setting-hint">Accidentally unfollowed someone? Follow them back with one click.</p>
+        <div id="historyContainer" class="history-list">
+          <p class="empty-msg">No unfollow history yet.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-sm btn-outline" id="btnClearHistory">Clear history</button>
       </div>
     </div>
   </div>
@@ -198,7 +249,7 @@
     <span>Made with ♥ by</span>
     <a href="https://x.com/KysooG" target="_blank" rel="noopener noreferrer">@KysooG</a>
     <span class="footer-sep">·</span>
-    <span class="footer-version">v1.1.0</span>
+    <span class="footer-version">v1.2.0</span>
   </footer>
 
   <script src="../utils/storage.js"></script>
